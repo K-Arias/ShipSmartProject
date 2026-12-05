@@ -4,13 +4,13 @@ core.py - THE ALGORITHM ENGINE  (CPSC 335 Final Project)
 This is the file you complete. Every project option (GridRestore, ShipSmart,
 BloodLink) uses these SAME functions, so the app works as soon as they do.
 
-    Part 1  build_index                      hash table + duplicate check
-    Part 2  merge_sort, lower_bound          divide & conquer sort, binary search
-    Part 3  MinHeap                          priority queue
-    Part 4  greedy_select                    greedy algorithm
+    done Part 1  build_index                      hash table + duplicate check 
+    done Part 2  merge_sort, lower_bound          divide & conquer sort, binary search
+    done Part 3  MinHeap                          priority queue
+    done Part 4  greedy_select                    greedy algorithm
     Part 5  dp_select                        dynamic programming (0/1 knapsack)
     Part 6  bfs_reachable, dijkstra, mst_kruskal   graph algorithms
-    Part 7  kmp_search                       string matching
+    done Part 7  kmp_search                       string matching
     Part 8  tour_brute_force, tour_heuristic an NP-hard problem (TSP)
 
 RULES (checked by check_project.py):
@@ -45,7 +45,19 @@ def build_index(records, key):
     Example: records with ids A, B, A  ->  ({"A": ..., "B": ...}, ["A"])
     Target: expected O(n) time.
     """
-    raise NotImplementedError("Part 1: build_index")
+    index = {}
+    duplicates = []
+
+    for record in records:
+        value = record[key]
+
+        if value in index:
+            duplicates.append(value)
+        else:
+            index[value] = record
+
+    return index, duplicates
+    # raise NotImplementedError("Part 1: build_index")
 
 
 # =====================================================================
@@ -61,7 +73,32 @@ def merge_sort(items, key=lambda x: x):
               (when the keys are equal, take from the LEFT half -> stable)
     Target: O(n log n).
     """
-    raise NotImplementedError("Part 2: merge_sort")
+    if (len(items) <= 1):
+        return list(items)
+    
+    halve = len(items) // 2
+
+    left_side = merge_sort(items[:halve], key)
+    right_side = merge_sort(items[halve:], key)
+
+    result = []
+
+    a = 0
+    b = 0
+    while a < len(left_side) and b < len(right_side):
+        if key(left_side[a]) <= key(right_side[b]):
+            result.append(left_side[a])
+            a += 1
+        else:
+            result.append(right_side[b])
+            b += 1
+
+    result.extend(left_side[a:])
+    result.extend(right_side[b:])
+
+    return result
+
+    # raise NotImplementedError("Part 2: merge_sort")
 
 
 def lower_bound(sorted_items, target, key=lambda x: x):
@@ -73,8 +110,20 @@ def lower_bound(sorted_items, target, key=lambda x: x):
     Example: [1, 3, 3, 5, 9] with target 3 -> 1,  target 4 -> 3,  target 10 -> 5
     Target: O(log n).  Keep two pointers lo, hi and halve the range each step.
     """
-    raise NotImplementedError("Part 2: lower_bound")
+    low = 0
+    high = len(sorted_items)
 
+    while low < high:
+        mid = (low + high) // 2
+
+        if key(sorted_items[mid]) < target:
+            low = mid + 1
+        else:
+            high = mid
+
+    return low
+    # raise NotImplementedError("Part 2: lower_bound")
+    
 
 # =====================================================================
 # PART 3 - Priority queue (binary min-heap)                    (Week 11)
@@ -98,18 +147,66 @@ class MinHeap:
 
     def push(self, priority, item):
         """Add an item. Append at the end, then 'bubble up'. O(log n)."""
-        raise NotImplementedError("Part 3: MinHeap.push")
+        entry = (priority, self._count, item)
+        self._count += 1
+        self._a.append(entry)
+
+        i = len(self._a) - 1
+
+        while i > 0:
+            parent = (i - 1) // 2
+
+            if self._a[i][:2] < self._a[parent][:2]:
+                self._a[i], self._a[parent] = (
+                    self._a[parent], self._a[i]
+                )
+                i = parent
+            else:
+                break
 
     def peek(self):
         """Return (priority, item) with the smallest priority without removing it.
         Raise IndexError if the heap is empty. O(1)."""
-        raise NotImplementedError("Part 3: MinHeap.peek")
+        if len(self._a) == 0:
+            raise IndexError("Heap is empty")
+        priority, counter, item = self._a[0]
+
+        return priority, item
 
     def pop(self):
         """Remove and return (priority, item) with the smallest priority.
         Move the last entry to the top, then 'bubble down'.
         Raise IndexError if the heap is empty. O(log n)."""
-        raise NotImplementedError("Part 3: MinHeap.pop")
+        if len(self._a) == 0:
+            raise IndexError("Heap is empty")
+        priority, counter, item = self._a[0]
+        last = self._a.pop()
+
+        if len(self._a) > 0:
+            self._a[0] = last
+            i = 0
+
+            while True:
+                left = 2 * i + 1
+                right = 2 * i + 2
+                smallest = i
+
+                if left < len(self._a):
+                    if self._a[left][:2] < self._a[smallest][:2]:
+                        smallest = left
+
+                if right < len(self._a):
+                    if self._a[right][:2] < self._a[smallest][:2]:
+                        smallest = right
+
+                if smallest == i:
+                    break
+
+                self._a[i], self._a[smallest] = (
+                    self._a[smallest], self._a[i]
+                )
+                i = smallest
+        return priority, item
 
 
 # =====================================================================
@@ -123,12 +220,31 @@ def greedy_select(items, capacity):
 
     1) order the items by value / weight, highest first (use YOUR merge_sort;
        equal ratios keep their original order)
+    
+    
+
     2) walk that order and take every item that still fits
 
     Return (chosen_ids, total_value, total_weight), chosen_ids in the order taken.
     Target: O(n log n).
     """
-    raise NotImplementedError("Part 4: greedy_select")
+    ordered_items = merge_sort(
+        items,
+        key=lambda item: -(item["value"] / item["weight"])
+    )
+    chosen_ids = []
+    total_value = 0
+    total_weight = 0
+
+    for item in ordered_items:
+        if total_weight + item["weight"] <= capacity:
+            chosen_ids.append(item["id"])
+            total_value += item["value"]
+            total_weight += item["weight"]
+
+    return chosen_ids, total_value, total_weight
+
+    # raise NotImplementedError("Part 4: greedy_select")
 
 
 # =====================================================================
@@ -214,7 +330,49 @@ def kmp_search(text, pattern):
     2) scan the text once, never moving backwards in the text
     Target: O(n + m).  Do not use str.find, str.index, `in` on strings, or re.
     """
-    raise NotImplementedError("Part 7: kmp_search")
+    if len(pattern) == 0:
+        return []
+
+    fail = [0] * len(pattern)
+    length = 0
+    k = 1
+
+    while k < len(pattern):
+
+        if pattern[k] == pattern[length]:
+            length += 1
+            fail[k] = length
+            k += 1
+
+        elif length > 0:
+            length = fail[length - 1]
+
+        else:
+            fail[k] = 0
+            k += 1
+
+    matches = []
+    t = 0
+    p = 0
+
+    while t < len(text):
+
+        if text[t] == pattern[p]:
+            t += 1
+            p += 1
+
+            if p == len(pattern):
+                matches.append(t - p)
+                p = fail[p - 1]
+
+        elif p > 0:
+            p = fail[p - 1]
+
+        else:
+            t += 1
+
+    return matches
+    # raise NotImplementedError("Part 7: kmp_search")
 
 
 # =====================================================================
