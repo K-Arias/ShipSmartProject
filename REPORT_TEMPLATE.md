@@ -49,7 +49,7 @@ Using your app, describe one setting where greedy loses to DP. Give the numbers 
 
 ## 7. The NP-hard part
 - Up to how many stops does brute force finish in under 5 seconds on your laptop?
-    - 9.
+    - 9
 - In one example, how far was the heuristic from the exact answer?
     - It was the same as the exact answer.
 - In 2-3 sentences: why can't we use brute force for 50 stops?
@@ -64,4 +64,5 @@ Two limitations of your app or of the simulated data.
 Each student writes 2-3 sentences on what they built and tested.
 
 Kevin Arias- I worked on part 1,2,3, and 7, the functions included hash tables, merge sort, binary search, min heaps, and KMP string matching. I tested each function and they all pass through the self-check test provided.
+
 Eliyas Khodr-Osman- I worked on parts 5, 6, and 8, which included the Knapsack problem, Breadth First Search, Dijkstra, Kruskal, and the NP-hard problem. Each function gives a pass when using the self-check python file.
