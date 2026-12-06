@@ -9,12 +9,11 @@ Export this file as a PDF named `Report_ShipSmart_Arias_Khodr-Osman.pdf` and sub
 - Why we chose this project (2-3 sentences): We have chosen to make the ShipSmart project because it sounded the most interesting. Almost everyone shops online, we believe the implementation of this project would show how different algorithms could improve efficiency in shipping operations.
 
 ## 2. Links
-- Live app (Streamlit Community Cloud): https://
+- Live app (Streamlit Community Cloud): https://shipsmartproject-tfyfcjgiyvvja4aehmw6bu.streamlit.app/
 - GitHub repository: https://github.com/K-Arias/ShipSmartProject
 
 ## 3. Self-check result
-Paste a screenshot of `python check_project.py` (the summary lines).
-
+![alt text](image.png)
 ## 4. Big-O table
 | Part | Function | Time complexity | One sentence: why |
 |---|---|---|---|
@@ -32,10 +31,13 @@ Paste a screenshot of `python check_project.py` (the summary lines).
 | 8 | tour_heuristic | | |
 
 ## 5. Doubling test (Speed report tab)
-Run the doubling test for TWO functions. For each, paste the table (or a screenshot) and answer:
-- What ratio do you see when n doubles?
-- Does it match your Big-O? If not, why might that be?
+![alt text](image-1.png)
+- For the merge sort function, the ratio averages a 2.12 
+- It does match the time complexity O(n log n) because the execution time more then doubles after input size doubles, which is expected
 
+![alt text](image-2.png)
+- For the dynamic programming function, the ratio averages 2.02
+- It does match the time complexity O(n x C) because the execution time almost exactly doubles after items remain constant and capacity doubles, which is the expected result
 ## 6. Greedy vs dynamic programming
 Using your app, describe one setting where greedy loses to DP. Give the numbers from both, and explain in your own words why greedy's choice was worse.
 
